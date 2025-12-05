@@ -88,13 +88,18 @@ def process_image():
         if apicall.status_code == 200:
             response = apicall.json()
             reconocimiento = response.get('name', 'Desconocido')
+            top_k_info = response.get('top_k', 'N/A')
             # Log recognition event
-            recognition_logger.info(f"Recognized: {reconocimiento}")
+            # if reconocimiento != 'Desconocido':
+            #     recognition_logger.info(f"Recognized: {reconocimiento}")
+            if reconocimiento not in ['Desconocido', 'Sistema desactivado']:
+                recognition_logger.info(f"Recognized: {reconocimiento} | Top-5: {top_k_info}")
         else:
             return jsonify({'error': 'Error in IA server response'}), 502 # 500 -> 502
     except Exception as e:
         print(f"Error processing image: {e}")
-        return jsonify({'error': 'Error processing image'}), 500
+        # return jsonify({'error': 'Error processing image'}), 500
+        return jsonify({'error': str(e)}), 500
     finally:
         if os.path.exists(filepath):
             os.remove(filepath)
