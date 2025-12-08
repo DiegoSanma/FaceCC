@@ -72,22 +72,30 @@ def check_best(clasificador, embedding, threshold=0.3):
     """
     embedding: tensor de tamaño [D]
     """
-
+    # Verificar si el embedding es None (no se detectó cara)
+    if embedding is None:
+        return {"name": "Desconocido"}
+    
     pred = clasificador.predict([embedding])[0]
     dist = clasificador.predict_proba([embedding]).max()
     print(f"Predicted: {pred} with distance {dist}")
+    
     # si no hay match o sobre umbral → desconocido
-    if dist < threshold:
+    if dist > threshold:  # INVERTIDO: mayor distancia = menos confianza
         return {"name": "Desconocido"}
-
+    
     # cargar nombres desde labels.json si existe
     labels_path = os.path.join("TUI_embeddings", "labels.json")
     if os.path.exists(labels_path):
         with open(labels_path, "r", encoding="utf-8") as f:
             labels_dict = json.load(f)
-        name = labels_dict.get(pred, "Desconocido")
+        
+        # Agregar .npy si no está presente
+        pred_key = pred if pred.endswith('.npy') else pred + '.npy'
+        name = labels_dict.get(pred_key, "Desconocido")
         print(f"Found label in JSON: {name}")
     else:
         name = pred.replace(".npy", "")
-
+    
     return {"name": name, "distance": float(dist)}
+    

@@ -47,16 +47,34 @@ async function loadModels() {
 async function detectFaces() {
     const options = new faceapi.TinyFaceDetectorOptions();
 
-    detectionInterval =  setInterval(async () => {
+    detectionInterval = setInterval(async () => {
+        // Redimensionar canvas según el tamaño RENDERIZADO del video
+        const displayWidth = video.clientWidth;
+        const displayHeight = video.clientHeight;
+        
+        if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
+            canvas.width = displayWidth;
+            canvas.height = displayHeight;
+        }
+        
         const detections = await faceapi.detectAllFaces(video, options);
         context.clearRect(0, 0, canvas.width, canvas.height);
 
         if (detections.length > 0) {
-            // Dibuja el cuadro alrededor de la cara
+            // Calcular escala entre detección (basada en videoWidth) y renderizado (clientWidth)
+            const scaleX = displayWidth / video.videoWidth;
+            const scaleY = displayHeight / video.videoHeight;
+            
             const { x, y, width, height } = detections[0].box;
-            context.strokeStyle = "#ff0000ff";
-            context.lineWidth = 2;
-            context.strokeRect(x, y, width, height);
+            
+            context.strokeStyle = "#ff0000";
+            context.lineWidth = 3;
+            context.strokeRect(
+                x * scaleX,
+                y * scaleY,
+                width * scaleX,
+                height * scaleY
+            );
 
             if (!faceDetected) {
                 faceDetected = true;

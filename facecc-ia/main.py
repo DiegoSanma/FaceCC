@@ -46,7 +46,7 @@ def identify_face():
     print(f"Matching: {(t3-t2)*1000:.0f}ms")
     print(f"Total: {(t3-t0)*1000:.0f}ms")
 
-    return best_match
+    return jsonify(best_match)
 
 
 @app.route('/facecc/facecc-ia/embed', methods=['POST'])
