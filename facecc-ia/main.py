@@ -6,13 +6,17 @@ import numpy as np
 import cv2
 import os
 import secrets
+from joblib import load
+from insightface.app import FaceAnalysis
 import tempfile
 import time
+#from facenet_pytorch import InceptionResnetV1
 
-model_face = 'best_siamese_arcface.pt'
-model = SiameseArcFace()
-model.load_state_dict(torch.load(model_face, map_location=torch.device('cpu')))
-model.eval()
+clasificador_name = 'clasificador_caras.joblib'
+clasificador = load(clasificador_name)
+#model = SiameseArcFace()
+model = FaceAnalysis(name='buffalo_l', root='./models')
+model.prepare(ctx_id=0, det_size=(640,640))
 
 
 @app.route('/facecc/facecc-ia/predict', methods=['POST'])    
@@ -21,15 +25,15 @@ def identify_face():
     file = request.files['file']
     img_bytes = file.read()
     nparr = np.frombuffer(img_bytes, np.uint8)
-    img_cv2 = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    img_cv2 = cv2.imdecode(nparr, cv2.COLOR_BGR2RGB)
 
     print("toy aqui")
     t1 = time.time()
     # Preprocesar → tensor
-    img_tensor = preprocess(img_cv2)
+    #img_tensor = preprocess(img_cv2)
 
     # Embedding con tu modelo torch
-    embedding = get_embedding(model, img_tensor)
+    embedding = get_embedding(model, img_cv2)
 
     print("sali del embedding")
 
@@ -37,7 +41,7 @@ def identify_face():
     t2 = time.time()
     print(f"Embedding generation: {(t2-t1)*1000:.0f}ms")
     
-    best_match = check_best(model,embedding)
+    best_match = check_best(clasificador,embedding)
     t3 = time.time()
     print(f"Matching: {(t3-t2)*1000:.0f}ms")
     print(f"Total: {(t3-t0)*1000:.0f}ms")

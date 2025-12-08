@@ -4,20 +4,22 @@ import numpy as np
 from PIL import Image
 import torch
 import torch.nn as nn
-from torchvision import models
+import torch.nn.functional as F
+from facenet_pytorch import InceptionResnetV1
+
 
 class SiameseArcFace(nn.Module):
-    def __init__(self, embedding_size=512, backbone_pretrained=True):
+    def __init__(self,embedding_size=512, backbone_pretrained=True):
         super().__init__()
 
         # ResNet backbone (pre-entrenado)
-        backbone = models.resnet50(pretrained=backbone_pretrained)
-        in_features = backbone.fc.in_features
-        backbone.fc = nn.Identity()
-        self.backbone = backbone
+
+        #in_features = backbone.fc.in_features
+        #backbone.fc = nn.Identity()
+        self.backbone = InceptionResnetV1(pretrained='vggface2').eval()
 
         # Layer para ajustar a embedding ArcFace
-        self.embedding = nn.Linear(in_features, embedding_size)
+        self.embedding = nn.Linear(512, embedding_size)
 
         # Clasificador binario para similitud
         self.classifier = nn.Sequential(
@@ -57,43 +59,25 @@ def preprocess(img_cv2):
     tensor = tensor.unsqueeze(0)  # [1, 3, 112, 112]
     return tensor
 
-def get_embedding(model,img_tensor):
-    with torch.no_grad():
-        # El embedding debe salir del backbone, NO de la cabeza siamese
-        emb = model.backbone(img_tensor)   # shape [1, 512]
-        emb = emb.cpu().numpy().flatten()  # [512]
+def get_embedding(model,img):
+    faces = model.get(img)
+    if len(faces) == 0:
+        return None
+
+    emb = faces[0].embedding
     return emb
 
 
-def check_best(model, embedding, threshold=0.675):
+def check_best(clasificador, embedding, threshold=0.3):
     """
     embedding: tensor de tamaño [D]
     """
-    best_match = (None, 0)
 
-    # asegurar tensor en CPU
-    embedding = embedding.cpu() if isinstance(embedding, torch.Tensor) else torch.tensor(embedding)
-
-    for file in os.listdir("TUI_embeddings"):
-        if file.endswith(".npy"):
-            db_embedding = np.load(os.path.join("TUI_embeddings", file))   # numpy -> tensor
-            db_embedding = torch.tensor(db_embedding, dtype=torch.float32)
-
-            # calcular similitud coseno como distancia
-            distance = torch.nn.functional.cosine_similarity(
-                embedding, db_embedding, dim=0
-            ).item()
-
-            print(f"Comparing with {file}, distance: {distance}")
-
-            # guardar el mejor (menor distancia)
-            if distance > best_match[1]:
-                best_match = (file, distance)
-
-    file_name, dist = best_match
-
+    pred = clasificador.predict([embedding])[0]
+    dist = clasificador.predict_proba([embedding]).max()
+    print(f"Predicted: {pred} with distance {dist}")
     # si no hay match o sobre umbral → desconocido
-    if file_name is None or dist < threshold:
+    if dist < threshold:
         return {"name": "Desconocido"}
 
     # cargar nombres desde labels.json si existe
@@ -101,9 +85,9 @@ def check_best(model, embedding, threshold=0.675):
     if os.path.exists(labels_path):
         with open(labels_path, "r", encoding="utf-8") as f:
             labels_dict = json.load(f)
-        name = labels_dict.get(file_name, "Desconocido")
+        name = labels_dict.get(pred, "Desconocido")
         print(f"Found label in JSON: {name}")
     else:
-        name = file_name.replace(".npy", "")
+        name = pred.replace(".npy", "")
 
     return {"name": name, "distance": float(dist)}
