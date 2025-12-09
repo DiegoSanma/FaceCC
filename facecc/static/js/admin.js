@@ -108,8 +108,52 @@ async function loadLogs() {
 
 document.getElementById('refresh-logs').addEventListener('click', loadLogs);
 
+// Threshold management
+async function loadThreshold() {
+    try {
+        const resp = await fetch('/admin/threshold');
+        const data = await resp.json();
+        document.getElementById('threshold-input').value = data.threshold;
+    } catch (e) {
+        console.error('Error loading threshold:', e);
+    }
+}
+
+document.getElementById('update-threshold').addEventListener('click', async () => {
+    const threshold = parseFloat(document.getElementById('threshold-input').value);
+    const statusSpan = document.getElementById('threshold-status');
+    
+    if (isNaN(threshold) || threshold < 0 || threshold > 1) {
+        statusSpan.textContent = '⚠️ Valor debe estar entre 0 y 1';
+        statusSpan.style.color = '#f44336';
+        return;
+    }
+    
+    try {
+        const resp = await fetch('/admin/threshold', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ threshold })
+        });
+        
+        const data = await resp.json();
+        if (data.success) {
+            statusSpan.textContent = `✓ Actualizado a ${threshold}`;
+            statusSpan.style.color = '#4CAF50';
+            setTimeout(() => { statusSpan.textContent = ''; }, 3000);
+        } else {
+            statusSpan.textContent = '✗ Error: ' + data.error;
+            statusSpan.style.color = '#f44336';
+        }
+    } catch (e) {
+        statusSpan.textContent = '✗ Error de conexión';
+        statusSpan.style.color = '#f44336';
+    }
+});
+
 // Init
 loadSystemStatus();
 loadFaces();
 loadLogs();
+loadThreshold();
 setInterval(loadLogs, 10000); // auto-refresh logs every 10s

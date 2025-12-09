@@ -11,6 +11,7 @@ from insightface.app import FaceAnalysis
 import tempfile
 import time
 from datetime import datetime
+import json
 #from facenet_pytorch import InceptionResnetV1
 
 clasificador_name = 'clasificador_caras.joblib'
@@ -18,6 +19,15 @@ clasificador = load(clasificador_name)
 #model = SiameseArcFace()
 model = FaceAnalysis(name='buffalo_l', root='./models')
 model.prepare(ctx_id=0, det_size=(640,640))
+
+# Function to load threshold from system state
+def load_threshold():
+    try:
+        with open('../system_state.json', 'r') as f:
+            state = json.load(f)
+            return state.get('recognition_threshold', 0.3)
+    except:
+        return 0.3  # Default fallback
 
 
 @app.route('/facecc/facecc-ia/predict', methods=['POST'])    
@@ -39,7 +49,8 @@ def identify_face():
     
     # Get detailed match results with top-k candidates
     K_TOP_MATCHES = 3  # Configurable: number of top matches to log
-    result = check_best(clasificador, embedding, threshold=0.3, top_k=K_TOP_MATCHES)
+    threshold = load_threshold()  # Load current threshold from config
+    result = check_best(clasificador, embedding, threshold=threshold, top_k=K_TOP_MATCHES)
     
     t3 = time.time()
     
@@ -54,7 +65,7 @@ def identify_face():
     log_lines.append(f"{'='*80}")
     log_lines.append(f"[{timestamp}] Recognition Event")
     log_lines.append(f"Result: {result['name']}")
-    log_lines.append(f"Confidence: {result.get('confidence', 0):.4f} | Threshold: 0.3")
+    log_lines.append(f"Confidence: {result.get('confidence', 0):.4f} | Threshold: {threshold:.2f}")
     log_lines.append(f"Timing: Embed={int((t2-t1)*1000)}ms | Match={int((t3-t2)*1000)}ms | Total={int((t3-t0)*1000)}ms")
     
     if 'top_matches' in result:

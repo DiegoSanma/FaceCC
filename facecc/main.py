@@ -117,6 +117,30 @@ def toggle_system():
     recognition_logger.info(f"System {'enabled' if state['recognition_enabled'] else 'disabled'}")
     return jsonify(state)
 
+@app.route('/admin/threshold', methods=['GET'])
+def get_threshold():
+    state = load_system_state()
+    threshold = state.get('recognition_threshold', 0.3)
+    return jsonify({'threshold': threshold})
+
+@app.route('/admin/threshold', methods=['POST'])
+def update_threshold():
+    try:
+        data = request.get_json()
+        threshold = float(data.get('threshold', 0.3))
+        
+        if not 0 <= threshold <= 1:
+            return jsonify({'error': 'Threshold must be between 0 and 1'}), 400
+        
+        state = load_system_state()
+        state['recognition_threshold'] = threshold
+        save_system_state(state)
+        
+        recognition_logger.info(f"Recognition threshold updated to {threshold}")
+        return jsonify({'threshold': threshold, 'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/admin/faces', methods=['GET'])
 def list_faces():
     try:

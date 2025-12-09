@@ -1,0 +1,182 @@
+2025-12-09 16:13:57 | System disabled
+2025-12-09 16:13:57 | System enabled
+2025-12-09 16:14:22 | System disabled
+2025-12-09 16:14:22 | System enabled
+================================================================================
+[2025-12-09 16:15:17] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.6068 | Threshold: 0.3
+Timing: Embed=5038ms | Match=91ms | Total=5190ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.6068
+  2. Benjamín Estupiñán             Prob: 0.0503
+  3. martin_roa                     Prob: 0.0347
+
+================================================================================
+[2025-12-09 16:16:04] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5736 | Threshold: 0.3
+Timing: Embed=2064ms | Match=22ms | Total=2093ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5736
+  2. Benjamín Estupiñán             Prob: 0.0548
+  3. benjamin_rojas                 Prob: 0.0391
+
+================================================================================
+[2025-12-09 16:20:29] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5867 | Threshold: 0.3
+Timing: Embed=2448ms | Match=12ms | Total=2499ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5867
+  2. Benjamín Estupiñán             Prob: 0.0604
+  3. martin_roa                     Prob: 0.0352
+
+================================================================================
+[2025-12-09 16:21:59] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5307 | Threshold: 0.3
+Timing: Embed=3303ms | Match=8ms | Total=3344ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5307
+  2. Benjamín Estupiñán             Prob: 0.0712
+  3. martin_roa                     Prob: 0.0421
+
+================================================================================
+[2025-12-09 16:22:20] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5168 | Threshold: 0.3
+Timing: Embed=1839ms | Match=12ms | Total=1865ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5168
+  2. Benjamín Estupiñán             Prob: 0.0631
+  3. martin_roa                     Prob: 0.0448
+
+================================================================================
+[2025-12-09 16:28:37] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5672 | Threshold: 0.3
+Timing: Embed=8668ms | Match=164ms | Total=8920ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5672
+  2. Benjamín Estupiñán             Prob: 0.0552
+  3. pablo_suarez                   Prob: 0.0387
+
+================================================================================
+[2025-12-09 16:29:20] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5999 | Threshold: 0.3
+Timing: Embed=3387ms | Match=7ms | Total=3424ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5999
+  2. Benjamín Estupiñán             Prob: 0.0533
+  3. Diego San Martin               Prob: 0.0353
+
+================================================================================
+[2025-12-09 16:29:36] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5707 | Threshold: 0.3
+Timing: Embed=3764ms | Match=125ms | Total=3901ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5707
+  2. Benjamín Estupiñán             Prob: 0.0582
+  3. martin_roa                     Prob: 0.0361
+
+================================================================================
+[2025-12-09 16:31:28] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5642 | Threshold: 0.3
+Timing: Embed=2849ms | Match=14ms | Total=2876ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5642
+  2. Benjamín Estupiñán             Prob: 0.0588
+  3. martin_roa                     Prob: 0.0386
+
+================================================================================
+[2025-12-09 16:33:02] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5188 | Threshold: 0.3
+Timing: Embed=2059ms | Match=15ms | Total=2162ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5188
+  2. Benjamín Estupiñán             Prob: 0.0660
+  3. pablo_suarez                   Prob: 0.0432
+
+================================================================================
+[2025-12-09 16:33:39] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5416 | Threshold: 0.3
+Timing: Embed=1510ms | Match=4ms | Total=1533ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5416
+  2. Benjamín Estupiñán             Prob: 0.0634
+  3. Diego San Martin               Prob: 0.0476
+
+================================================================================
+[2025-12-09 16:33:52] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.5782 | Threshold: 0.3
+Timing: Embed=1717ms | Match=6ms | Total=1734ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.5782
+  2. Benjamín Estupiñán             Prob: 0.0569
+  3. Diego San Martin               Prob: 0.0400
+
+================================================================================
+[2025-12-09 16:50:17] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.6182 | Threshold: 0.3
+Timing: Embed=3810ms | Match=147ms | Total=4031ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.6182
+  2. Benjamín Estupiñán             Prob: 0.0503
+  3. Diego San Martin               Prob: 0.0341
+
+2025-12-09 16:51:02 | Recognition threshold updated to 0.5
+================================================================================
+[2025-12-09 16:51:15] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.6724 | Threshold: 0.3
+Timing: Embed=1647ms | Match=10ms | Total=1665ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.6724
+  2. Benjamín Estupiñán             Prob: 0.0422
+  3. martin_roa                     Prob: 0.0284
+
+================================================================================
+[2025-12-09 16:56:17] Recognition Event
+Result: Desconocido
+Confidence: 0.3584 | Threshold: 0.50
+Timing: Embed=5589ms | Match=34ms | Total=5765ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.3584
+  2. Benjamín Estupiñán             Prob: 0.0954
+  3. Diego San Martin               Prob: 0.0729
+
+2025-12-09 16:56:42 | Recognition threshold updated to 0.3
+================================================================================
+[2025-12-09 16:56:54] Recognition Event
+Result: Lucas Zulueta
+Confidence: 0.3337 | Threshold: 0.30
+Timing: Embed=2036ms | Match=22ms | Total=2073ms
+
+Top 3 Matches:
+  1. Lucas Zulueta                  Prob: 0.3337
+  2. Benjamín Estupiñán             Prob: 0.1036
+  3. Diego San Martin               Prob: 0.0680
+
