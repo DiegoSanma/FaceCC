@@ -97,6 +97,7 @@ body {
     justify-content: center;
     align-items: center;
     overflow: hidden;
+    position: relative;  
 }
 
 /* El video ocupa todo el espacio disponible sin bordes */

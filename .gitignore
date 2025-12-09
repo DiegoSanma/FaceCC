@@ -205,3 +205,11 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+
+# AI Models - too large for GitHub
+facecc-ia/models/
+*.onnx
+*.ziplogs/
+facecc-ia/models/
+models/
