@@ -213,3 +213,13 @@ facecc-ia/models/
 *.ziplogs/
 facecc-ia/models/
 models/
+
+
+# Temp - Custom
+images_delete/
+clasificador_caras_*.joblib
+GenerateEmbeddings_GPU.ipynb
+# Embeddings - Custom
+embeddings copy/
+FinetuningIA*
+retrain_from_images.py

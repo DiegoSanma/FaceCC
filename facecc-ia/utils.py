@@ -92,8 +92,11 @@ def check_best(clasificador, embedding, threshold=0.3, top_k=3):
     classes = clasificador.classes_
     top_indices = np.argsort(probas)[::-1][:top_k]  # Top-k indices
     
-    # Load labels mapping
-    labels_path = os.path.join("TUI_embeddings", "labels.json")
+    # Load labels mapping (check embeddings/ first, then TUI_embeddings/)
+    labels_path = os.path.join("embeddings", "labels.json")
+    if not os.path.exists(labels_path):
+        labels_path = os.path.join("TUI_embeddings", "labels.json")
+    
     labels_dict = {}
     if os.path.exists(labels_path):
         with open(labels_path, "r", encoding="utf-8") as f:

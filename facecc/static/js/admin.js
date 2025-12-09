@@ -58,33 +58,55 @@ async function loadFaces() {
     }
 }
 
+// File count display
+document.getElementById('face-images').addEventListener('change', (e) => {
+    const count = e.target.files.length;
+    document.getElementById('file-count').textContent = `${count} archivo(s) seleccionado(s)`;
+    document.getElementById('file-count').style.color = (count >= 3 && count <= 20) ? 'green' : 'red';
+});
+
 document.getElementById('add-face-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('face-name').value.trim();
-    const file = document.getElementById('face-image').files[0];
+    const files = document.getElementById('face-images').files;
     const status = document.getElementById('upload-status');
     
-    if (!name || !file) {
+    if (!name || files.length === 0) {
         status.textContent = 'Completa todos los campos';
+        status.style.color = 'red';
+        return;
+    }
+    
+    if (files.length < 3) {
+        status.textContent = 'Mínimo 3 fotos requeridas';
+        status.style.color = 'red';
+        return;
+    }
+    
+    if (files.length > 20) {
+        status.textContent = 'Máximo 20 fotos permitidas';
         status.style.color = 'red';
         return;
     }
     
     const formData = new FormData();
     formData.append('name', name);
-    formData.append('file', file);
+    for (let i = 0; i < files.length; i++) {
+        formData.append('files[]', files[i]);
+    }
     
-    status.textContent = 'Subiendo...';
+    status.textContent = `Procesando ${files.length} fotos...`;
     status.style.color = 'blue';
     
     try {
-        const resp = await fetch('/admin/faces', { method: 'POST', body: formData });
+        const resp = await fetch('/admin/faces/bulk', { method: 'POST', body: formData });
         const data = await resp.json();
         
         if (resp.ok) {
-            status.textContent = 'Cara agregada correctamente';
+            status.textContent = data.message;
             status.style.color = 'green';
             document.getElementById('add-face-form').reset();
+            document.getElementById('file-count').textContent = '0 archivos seleccionados';
             loadFaces();
         } else {
             status.textContent = `Error: ${data.error}`;
@@ -93,6 +115,36 @@ document.getElementById('add-face-form').addEventListener('submit', async (e) =>
     } catch (e) {
         status.textContent = 'Error de red';
         status.style.color = 'red';
+    }
+});
+
+// Retrain classifier
+document.getElementById('retrain-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('retrain-btn');
+    const status = document.getElementById('retrain-status');
+    
+    btn.disabled = true;
+    btn.textContent = 'Reentrenando...';
+    status.textContent = 'Esto puede tomar hasta 2 minutos...';
+    status.style.color = 'blue';
+    
+    try {
+        const resp = await fetch('/admin/retrain', { method: 'POST' });
+        const data = await resp.json();
+        
+        if (resp.ok) {
+            status.textContent = `✓ ${data.message}`;
+            status.style.color = 'green';
+        } else {
+            status.textContent = `Error: ${data.error}`;
+            status.style.color = 'red';
+        }
+    } catch (e) {
+        status.textContent = 'Error de red o timeout';
+        status.style.color = 'red';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Reentrenar Ahora';
     }
 });
 

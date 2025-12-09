@@ -30,10 +30,21 @@
             <h2>Agregar Nueva Cara</h2>
             <form id="add-face-form">
                 <input type="text" id="face-name" placeholder="Nombre completo" required>
-                <input type="file" id="face-image" accept="image/jpeg,image/png" required>
-                <button type="submit">Agregar</button>
+                <div class="file-input-wrapper">
+                    <label for="face-images">Seleccionar 3-20 fotos de la persona:</label>
+                    <input type="file" id="face-images" accept="image/jpeg,image/png" multiple required>
+                    <small id="file-count">0 archivos seleccionados</small>
+                </div>
+                <button type="submit">Agregar Persona</button>
             </form>
             <div id="upload-status"></div>
+        </section>
+
+        <section class="retrain-section">
+            <h2>Reentrenar Clasificador</h2>
+            <p>Después de agregar o eliminar personas, debes reentrenar el clasificador.</p>
+            <button id="retrain-btn" class="retrain-button">Reentrenar Ahora</button>
+            <div id="retrain-status"></div>
         </section>
 
         <section class="faces-section">

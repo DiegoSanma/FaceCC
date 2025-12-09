@@ -120,20 +120,36 @@ h2 {
 
 .add-face-section form {
     display: flex;
-    gap: 10px;
+    flex-direction: column;
+    gap: 15px;
     margin-bottom: 10px;
+}
+
+.file-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.file-input-wrapper label {
+    font-weight: bold;
+    color: #555;
+}
+
+.file-input-wrapper small {
+    color: #666;
+    font-size: 0.9em;
 }
 
 .add-face-section input[type="text"],
 .add-face-section input[type="file"] {
-    flex: 1;
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 6px;
 }
 
 .add-face-section button {
-    padding: 10px 30px;
+    padding: 12px 30px;
     background: #4CAF50;
     color: white;
     border: none;
@@ -144,6 +160,43 @@ h2 {
 
 .add-face-section button:hover {
     background: #45a049;
+}
+
+.retrain-section {
+    background: #fff3cd;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #ffc107;
+}
+
+.retrain-section p {
+    margin: 10px 0;
+    color: #856404;
+}
+
+.retrain-button {
+    padding: 12px 30px;
+    background: #ffc107;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.retrain-button:hover {
+    background: #e0a800;
+}
+
+.retrain-button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+#retrain-status {
+    margin-top: 10px;
+    font-weight: bold;
 }
 
 #upload-status {

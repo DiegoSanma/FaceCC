@@ -20,7 +20,8 @@ from scipy.spatial.distance import cosine # TODO Needs scipy
 
 SYSTEM_STATE_FILE = os.path.join(os.path.dirname(__file__), '..', 'system_state.json')
 RECOGNITION_LOG_FILE = os.path.join(os.path.dirname(__file__), '..', 'logs', 'recognition.log')
-IA_EMBEDDINGS_DIR = os.path.join(os.path.dirname(__file__), '..', 'facecc-ia', 'TUI_embeddings')
+# Use 'embeddings' directory for new structure
+IA_EMBEDDINGS_DIR = os.path.join(os.path.dirname(__file__), '..', 'facecc-ia', 'embeddings')
 IA_LABELS_FILE = os.path.join(IA_EMBEDDINGS_DIR, 'labels.json')
 
 os.makedirs(os.path.dirname(SYSTEM_STATE_FILE), exist_ok=True)
@@ -196,7 +197,9 @@ def add_face():
             error_msg = apicall.json().get('error', 'Unknown error')
             return jsonify({'error': f'Face detection failed: {error_msg}'}), 400
         
-        new_embedding = apicall.json()['embedding']
+        # Get embeddings (now returns multiple with augmentation)
+        response_data = apicall.json()
+        new_embeddings = response_data['embeddings']  # List of embeddings
         
         # Save embedding
         safe_name = ''.join(c if c.isalnum() or c == ' ' else '' for c in name.lower())
@@ -224,8 +227,8 @@ def add_face():
                 existing_path = os.path.join(IA_EMBEDDINGS_DIR, existing_file)
                 existing_embedding = np.load(existing_path)
                 
-                # Calculate cosine similarity (1 - cosine distance)
-                similarity = 1 - cosine(new_embedding, existing_embedding)
+                # Compare with first embedding (original, non-augmented)
+                similarity = 1 - cosine(new_embeddings[0], existing_embedding[0] if existing_embedding.ndim > 1 else existing_embedding)
                 
                 if similarity > SIMILARITY_THRESHOLD:
                     existing_name = labels.get(existing_file, 'Unknown')
@@ -234,8 +237,8 @@ def add_face():
                     }), 400
         # endregion
         
-        # Save embedding and update labels
-        np.save(npy_path, new_embedding)
+        # Save embeddings (multiple with augmentation) and update labels
+        np.save(npy_path, np.array(new_embeddings))
         labels[npy_filename] = name
         
         with open(IA_LABELS_FILE, 'w', encoding='utf-8') as f:
@@ -256,6 +259,109 @@ def add_face():
                 os.remove(temp_path)
             except Exception as cleanup_err:
                 print(f"Warning: could not remove temp file: {cleanup_err}")
+
+@app.route('/admin/faces/bulk', methods=['POST'])
+def add_face_bulk():
+    """Upload multiple photos for a single person"""
+    if 'files[]' not in request.files:
+        return jsonify({'error': 'No files uploaded'}), 400
+    
+    files = request.files.getlist('files[]')
+    name = request.form.get('name', '').strip()
+    
+    if not name:
+        return jsonify({'error': 'Name is required'}), 400
+    
+    if len(files) < 3:
+        return jsonify({'error': 'Minimum 3 photos required'}), 400
+    
+    if len(files) > 20:
+        return jsonify({'error': 'Maximum 20 photos allowed'}), 400
+    
+    # Sanitize name
+    safe_name = ''.join(c if c.isalnum() or c == ' ' else '' for c in name.lower())
+    safe_name = '_'.join(safe_name.split())
+    
+    # Check if name already exists
+    if os.path.exists(IA_LABELS_FILE):
+        with open(IA_LABELS_FILE, 'r', encoding='utf-8') as f:
+            labels = json.load(f)
+    else:
+        labels = {}
+    
+    npy_filename = f"{safe_name}.npy"
+    if npy_filename in labels:
+        return jsonify({'error': 'Name already exists. Delete first to replace.'}), 400
+    
+    embeddings = []
+    temp_files = []
+    
+    try:
+        # Process each photo
+        for idx, file in enumerate(files):
+            if file.filename == '':
+                continue
+            
+            # Validate file
+            ext = os.path.splitext(file.filename)[1].lower()
+            if ext not in {'.jpg', '.jpeg', '.png'}:
+                raise ValueError(f'Invalid file type for photo {idx+1}')
+            
+            # Save temp
+            temp_filename = f"{secrets.token_hex(8)}{ext}"
+            temp_path = os.path.join(app.config['UPLOAD_FOLDER'], temp_filename)
+            file.save(temp_path)
+            temp_files.append(temp_path)
+            
+            # Get embedding
+            with open(temp_path, 'rb') as fh:
+                files_data = {'file': fh}
+                response = requests.post(IA_SERVER + '/facecc/facecc-ia/embed', 
+                                       files=files_data, timeout=15)
+            
+            if response.status_code != 200:
+                error_msg = response.json().get('error', 'Unknown error')
+                raise ValueError(f'Face detection failed for photo {idx+1}: {error_msg}')
+            
+            # Get all augmented embeddings for this photo
+            photo_embeddings = response.json()['embeddings']
+            embeddings.extend(photo_embeddings)  # Add all augmented versions
+        
+        if len(embeddings) == 0:
+            raise ValueError('No valid faces detected in any photo')
+        
+        # Save embeddings as numpy array (multiple rows)
+        embeddings_array = np.array(embeddings)
+        npy_path = os.path.join(IA_EMBEDDINGS_DIR, npy_filename)
+        np.save(npy_path, embeddings_array)
+        
+        # Update labels
+        labels[npy_filename] = name
+        with open(IA_LABELS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(labels, f, indent=4, ensure_ascii=False)
+        
+        # Log action
+        recognition_logger.info(f"Added new person: {name} with {len(embeddings)} photos")
+        
+        return jsonify({
+            'success': True,
+            'name': name,
+            'photos_processed': len(embeddings),
+            'message': f'{name} added successfully with {len(embeddings)} photos. Please retrain the classifier.'
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    
+    finally:
+        # Cleanup temp files
+        for temp_file in temp_files:
+            if os.path.exists(temp_file):
+                try:
+                    os.remove(temp_file)
+                except:
+                    pass
+
 
 @app.route('/admin/faces/<face_id>', methods=['DELETE'])
 def delete_face(face_id):
@@ -278,6 +384,26 @@ def delete_face(face_id):
         return jsonify({'success': True})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@app.route('/admin/retrain', methods=['POST'])
+def retrain_classifier():
+    """Trigger classifier retraining with current embeddings"""
+    try:
+        response = requests.post(IA_SERVER + '/facecc/facecc-ia/retrain', timeout=120)
+        
+        if response.status_code == 200:
+            result = response.json()
+            recognition_logger.info(f"Classifier retrained: {result.get('message', 'Success')}")
+            return jsonify(result)
+        else:
+            error = response.json().get('error', 'Unknown error')
+            return jsonify({'error': error}), response.status_code
+            
+    except requests.exceptions.Timeout:
+        return jsonify({'error': 'Retraining timeout (>2min). Check server logs.'}), 504
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 
 @app.route('/admin/logs', methods=['GET'])
 def get_logs():
