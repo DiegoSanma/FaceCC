@@ -88,8 +88,9 @@ def process_image():
         if apicall.status_code == 200:
             response = apicall.json()
             reconocimiento = response.get('name', 'Desconocido')
-            # Log recognition event
-            recognition_logger.info(f"Recognized: {reconocimiento}")
+            # # Log recognition event
+            # recognition_logger.info(f"Recognized: {reconocimiento}")
+            # Recognition already logged by backend with full details
         else:
             return jsonify({'error': 'Error in IA server response'}), 502 # 500 -> 502
     except Exception as e:
@@ -261,7 +262,7 @@ def get_logs():
         if not os.path.exists(RECOGNITION_LOG_FILE):
             return jsonify([])
         
-        with open(RECOGNITION_LOG_FILE, 'r') as f:
+        with open(RECOGNITION_LOG_FILE, 'r', encoding='utf-8') as f:
             all_lines = f.readlines()
         
         recent = all_lines[-lines:]

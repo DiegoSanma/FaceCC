@@ -10,6 +10,7 @@ from joblib import load
 from insightface.app import FaceAnalysis
 import tempfile
 import time
+from datetime import datetime
 #from facenet_pytorch import InceptionResnetV1
 
 clasificador_name = 'clasificador_caras.joblib'
@@ -27,26 +28,50 @@ def identify_face():
     nparr = np.frombuffer(img_bytes, np.uint8)
     img_cv2 = cv2.imdecode(nparr, cv2.COLOR_BGR2RGB)
 
-    print("toy aqui")
     t1 = time.time()
-    # Preprocesar → tensor
-    #img_tensor = preprocess(img_cv2)
-
-    # Embedding con tu modelo torch
+    # Generate face embedding using InsightFace
     embedding = get_embedding(model, img_cv2)
 
-    print("sali del embedding")
+    if embedding is None:
+        return jsonify({"name": "No face detected", "error": True}), 400
 
-    
     t2 = time.time()
-    print(f"Embedding generation: {(t2-t1)*1000:.0f}ms")
     
-    best_match = check_best(clasificador,embedding)
+    # Get detailed match results with top-k candidates
+    K_TOP_MATCHES = 3  # Configurable: number of top matches to log
+    result = check_best(clasificador, embedding, threshold=0.3, top_k=K_TOP_MATCHES)
+    
     t3 = time.time()
-    print(f"Matching: {(t3-t2)*1000:.0f}ms")
-    print(f"Total: {(t3-t0)*1000:.0f}ms")
+    
+    # Log to file with detailed information
+    log_path = os.path.join('..', 'logs', 'recognition.log')
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    
+    timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    
+    # Build log entry with top-k matches
+    log_lines = []
+    log_lines.append(f"{'='*80}")
+    log_lines.append(f"[{timestamp}] Recognition Event")
+    log_lines.append(f"Result: {result['name']}")
+    log_lines.append(f"Confidence: {result.get('confidence', 0):.4f} | Threshold: 0.3")
+    log_lines.append(f"Timing: Embed={int((t2-t1)*1000)}ms | Match={int((t3-t2)*1000)}ms | Total={int((t3-t0)*1000)}ms")
+    
+    if 'top_matches' in result:
+        log_lines.append(f"\nTop {K_TOP_MATCHES} Matches:")
+        for i, match in enumerate(result['top_matches'], 1):
+            log_lines.append(f"  {i}. {match['name']:<30} Prob: {match['probability']:.4f}")
+    
+    log_lines.append("")
+    
+    with open(log_path, 'a', encoding='utf-8') as f:
+        f.write('\n'.join(log_lines) + '\n')
+    
+    # Console output (simplified)
+    print(f"[PREDICT] {result['name']} (conf: {result.get('confidence', 0):.3f}) | "
+          f"Embed: {int((t2-t1)*1000)}ms | Match: {int((t3-t2)*1000)}ms | Total: {int((t3-t0)*1000)}ms")
 
-    return best_match
+    return jsonify(result)
 
 
 @app.route('/facecc/facecc-ia/embed', methods=['POST'])

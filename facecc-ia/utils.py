@@ -68,26 +68,64 @@ def get_embedding(model,img):
     return emb
 
 
-def check_best(clasificador, embedding, threshold=0.3):
+def check_best(clasificador, embedding, threshold=0.3, top_k=3):
     """
-    embedding: tensor de tamaño [D]
+    Get best match and top-k candidates for detailed logging.
+    
+    Args:
+        clasificador: Trained SVM classifier
+        embedding: Face embedding vector
+        threshold: Minimum probability threshold for positive match
+        top_k: Number of top candidates to return
+    
+    Returns:
+        dict with 'name', 'confidence', and 'top_matches' list
     """
+    if embedding is None:
+        return {"name": "No face detected", "confidence": 0.0, "top_matches": []}
 
+    # Get prediction and probabilities
     pred = clasificador.predict([embedding])[0]
-    dist = clasificador.predict_proba([embedding]).max()
-    print(f"Predicted: {pred} with distance {dist}")
-    # si no hay match o sobre umbral → desconocido
-    if dist < threshold:
-        return {"name": "Desconocido"}
-
-    # cargar nombres desde labels.json si existe
+    probas = clasificador.predict_proba([embedding])[0]
+    
+    # Get class labels and sort by probability
+    classes = clasificador.classes_
+    top_indices = np.argsort(probas)[::-1][:top_k]  # Top-k indices
+    
+    # Load labels mapping
     labels_path = os.path.join("TUI_embeddings", "labels.json")
+    labels_dict = {}
     if os.path.exists(labels_path):
         with open(labels_path, "r", encoding="utf-8") as f:
             labels_dict = json.load(f)
-        name = labels_dict.get(pred, "Desconocido")
-        print(f"Found label in JSON: {name}")
+    
+    # Build top-k matches list
+    top_matches = []
+    for idx in top_indices:
+        class_name = classes[idx]
+        prob = float(probas[idx])
+        
+        # Resolve display name
+        lookup_key = class_name if class_name.endswith(".npy") else f"{class_name}.npy"
+        display_name = labels_dict.get(lookup_key, class_name.replace(".npy", ""))
+        
+        top_matches.append({
+            "name": display_name,
+            "probability": prob,
+            "class": class_name
+        })
+    
+    # Determine final result
+    max_prob = float(probas.max())
+    
+    if max_prob < threshold:
+        result_name = "Desconocido"
     else:
-        name = pred.replace(".npy", "")
-
-    return {"name": name, "distance": float(dist)}
+        lookup_key = pred if pred.endswith(".npy") else f"{pred}.npy"
+        result_name = labels_dict.get(lookup_key, pred.replace(".npy", ""))
+    
+    return {
+        "name": result_name,
+        "confidence": max_prob,
+        "top_matches": top_matches
+    }
