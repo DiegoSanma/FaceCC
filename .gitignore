@@ -223,3 +223,4 @@ GenerateEmbeddings_GPU.ipynb
 embeddings copy/
 FinetuningIA*
 retrain_from_images.py
+recognition copy.log

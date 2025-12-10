@@ -295,6 +295,7 @@ def add_face_bulk():
     
     embeddings = []
     temp_files = []
+    failed_photos = []
     
     try:
         # Process each photo
@@ -314,18 +315,25 @@ def add_face_bulk():
             temp_files.append(temp_path)
             
             # Get embedding
-            with open(temp_path, 'rb') as fh:
-                files_data = {'file': fh}
-                response = requests.post(IA_SERVER + '/facecc/facecc-ia/embed', 
-                                       files=files_data, timeout=15)
-            
-            if response.status_code != 200:
-                error_msg = response.json().get('error', 'Unknown error')
-                raise ValueError(f'Face detection failed for photo {idx+1}: {error_msg}')
-            
-            # Get all augmented embeddings for this photo
-            photo_embeddings = response.json()['embeddings']
-            embeddings.extend(photo_embeddings)  # Add all augmented versions
+            try:
+                with open(temp_path, 'rb') as fh:
+                    files_data = {'file': fh}
+                    response = requests.post(IA_SERVER + '/facecc/facecc-ia/embed', 
+                                           files=files_data, timeout=15)
+                
+                if response.status_code == 200:
+                    # Get all augmented embeddings for this photo
+                    photo_embeddings = response.json()['embeddings']
+                    embeddings.extend(photo_embeddings)  # Add all augmented versions
+                else:
+                    # Skip this photo if no face detected
+                    error_msg = response.json().get('error', 'No face detected')
+                    failed_photos.append(f"Photo {idx+1}: {error_msg}")
+                    
+            except Exception as photo_error:
+                # Skip this photo on any error
+                failed_photos.append(f"Photo {idx+1}: {str(photo_error)}")
+                continue
         
         if len(embeddings) == 0:
             raise ValueError('No valid faces detected in any photo')
@@ -341,14 +349,23 @@ def add_face_bulk():
             json.dump(labels, f, indent=4, ensure_ascii=False)
         
         # Log action
-        recognition_logger.info(f"Added new person: {name} with {len(embeddings)} photos")
+        success_count = len(files) - len(failed_photos)
+        recognition_logger.info(f"Added new person: {name} with {success_count}/{len(files)} photos ({len(embeddings)} embeddings)")
+        if failed_photos:
+            recognition_logger.warning(f"Failed photos for {name}: {', '.join(failed_photos)}")
         
-        return jsonify({
+        response_msg = {
             'success': True,
             'name': name,
-            'photos_processed': len(embeddings),
-            'message': f'{name} added successfully with {len(embeddings)} photos. Please retrain the classifier.'
-        })
+            'photos_processed': success_count,
+            'embeddings_generated': len(embeddings),
+            'message': f'{name} added successfully with {success_count} photos ({len(embeddings)} embeddings). Please retrain the classifier.'
+        }
+        
+        if failed_photos:
+            response_msg['warnings'] = failed_photos
+        
+        return jsonify(response_msg)
         
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -421,4 +438,4 @@ def get_logs():
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-   app.run(port=7001,debug=True)
+   app.run(port=7001, debug=False)

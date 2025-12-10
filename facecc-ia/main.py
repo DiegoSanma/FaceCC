@@ -87,20 +87,15 @@ def identify_face():
     
     timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     
-    # Build log entry with top-k matches
+    # Build compact log entry with top-k matches
     log_lines = []
-    log_lines.append(f"{'='*80}")
-    log_lines.append(f"[{timestamp}] Recognition Event")
-    log_lines.append(f"Result: {result['name']}")
-    log_lines.append(f"Confidence: {result.get('confidence', 0):.4f} | Threshold: {threshold:.2f}")
-    log_lines.append(f"Timing: Embed={int((t2-t1)*1000)}ms | Match={int((t3-t2)*1000)}ms | Total={int((t3-t0)*1000)}ms")
+    log_lines.append(f"[{timestamp}] {result['name']} | Conf: {result.get('confidence', 0):.4f} (Thresh: {threshold:.2f}) | "
+                    f"Time: Embed={int((t2-t1)*1000)}ms Match={int((t3-t2)*1000)}ms Total={int((t3-t0)*1000)}ms")
     
     if 'top_matches' in result:
-        log_lines.append(f"\nTop {K_TOP_MATCHES} Matches:")
-        for i, match in enumerate(result['top_matches'], 1):
-            log_lines.append(f"  {i}. {match['name']:<30} Prob: {match['probability']:.4f}")
-    
-    log_lines.append("")
+        top_match_str = " | ".join([f"{i}:{m['name']}({m['probability']:.3f})" 
+                                     for i, m in enumerate(result['top_matches'], 1)])
+        log_lines.append(f"|{' '*(len(timestamp)-8)} Top-{K_TOP_MATCHES}: {top_match_str}")
     
     with open(log_path, 'a', encoding='utf-8') as f:
         f.write('\n'.join(log_lines) + '\n')
@@ -272,4 +267,4 @@ def retrain_classifier():
 
 
 if __name__ == "__main__":
-    app.run(port=7002, debug=True)
+    app.run(port=7002, debug=False)
